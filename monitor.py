@@ -20,7 +20,7 @@ sites = cur.fetchall()
 for site in sites:
     r = None
     keywords_found = []
-    status = "Timeout"
+    status = "TIMEOUT"
     
     try:
         r = requests.get(site['url'], timeout=10)
@@ -47,20 +47,28 @@ for site in sites:
             print(f"NG : {site['site_name']} [{r.status_code}]")
 
     except requests.exceptions.Timeout:
-        print(f"Timeout : {site['site_name']}")
+        print(f"TIMEOUT : {site['site_name']}")
         try:
             print("再試行中...")
             r = requests.get(site['url'], timeout=60)
-
+            status = "OK" if r.status_code == 200 else "NG"
+            keywords = [
+                    keyword.strip() 
+                    for keyword in site['keyword'].split(",") 
+                ]
+            keywords_found = [
+                    keyword
+                    for keyword in keywords
+                    if keyword.lower() in r.text.lower()
+                ]
             print(f"再試行成功 : {site['site_name']} [{r.status_code}]")
 
         except requests.exceptions.Timeout:
-            status = "Timeout"
-            print(f"Timeout : {site['site_name']} (再試行失敗)")
+            status = "TIMEOUT"
+            print(f"TIMEOUT : {site['site_name']} (再試行失敗)")
 
     finally:
         if r is not None:
-            keyword_found = bool(keywords_found)
             cur.execute(
                 """
                 INSERT INTO monitor_result
@@ -115,7 +123,7 @@ for site in sites:
                 (
                     site["site_name"],
                     site["url"],
-                    "Timeout"
+                    "TIMEOUT"
                 )
             )
 
