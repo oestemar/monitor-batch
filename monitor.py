@@ -91,7 +91,6 @@ for site in sites:
                     %s,
                     %s,
                     %s,
-                    %s,
                     %s
                 )
                 """,
