@@ -20,6 +20,7 @@ cur.execute("""
 sites = cur.fetchall()
 
 for site in sites:
+    jst_now = datetime.now(ZoneInfo("Asia/Tokyo"))
     r = None
     keywords_found = []
     status = "TIMEOUT"
@@ -71,7 +72,6 @@ for site in sites:
 
     finally:
         if r is not None:
-            jst_now = datetime.now(ZoneInfo("Asia/Tokyo"))
 
             cur.execute(
                 """
@@ -86,7 +86,8 @@ for site in sites:
                 )
                 VALUES
                 (
-                    jst_now,
+                    %s,
+                    %s,
                     %s,
                     %s,
                     %s,
@@ -95,6 +96,7 @@ for site in sites:
                 )
                 """,
                 (
+                    jst_now,
                     site["site_name"],
                     site["url"],
                     status,
@@ -116,7 +118,7 @@ for site in sites:
                 )
                 VALUES
                 (
-                    jst_now,
+                    %s,
                     %s,
                     %s,
                     %s,
@@ -125,6 +127,7 @@ for site in sites:
                 )
                 """,
                 (
+                    jst_now,
                     site["site_name"],
                     site["url"],
                     "TIMEOUT"
