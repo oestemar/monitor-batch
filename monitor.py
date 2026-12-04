@@ -3,6 +3,8 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 import create_db
 from db import get_connection
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 create_db.create_table()
 
@@ -69,6 +71,8 @@ for site in sites:
 
     finally:
         if r is not None:
+            jst_now = datetime.now(ZoneInfo("Asia/Tokyo"))
+
             cur.execute(
                 """
                 INSERT INTO monitor_result
@@ -82,7 +86,7 @@ for site in sites:
                 )
                 VALUES
                 (
-                    NOW(),
+                    jst_now,
                     %s,
                     %s,
                     %s,
@@ -112,7 +116,7 @@ for site in sites:
                 )
                 VALUES
                 (
-                    NOW(),
+                    jst_now,
                     %s,
                     %s,
                     %s,
