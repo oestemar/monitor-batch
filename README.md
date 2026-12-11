@@ -85,6 +85,9 @@ monitor-dashboard (Spring Boot)
 - キーワード監視
 - タイムアウト検知
 - 再試行処理
+- タイトル一致監視
+- レスポンスタイム取得
+- エラーメッセージ取得機能
 
 ### 監視結果管理
 
@@ -92,6 +95,9 @@ monitor-dashboard (Spring Boot)
 - HTTPステータス保存
 - キーワード検出結果保存
 - 監視履歴表示
+- タイトル取得保存
+- レスポンスタイム取得保存
+- エラーメッセージ取得機能
 
 ---
 
@@ -101,9 +107,12 @@ monitor-dashboard (Spring Boot)
 2. HTTPリクエスト送信
 3. ステータスコード確認
 4. キーワード検索
-5. タイムアウト時リトライ
-6. 監視結果生成
-7. PostgreSQLへ保存
+5. レスポンスタイム取得
+6. 表示されているタイトル取得
+7. エラーメッセージ取得
+8. タイムアウト時リトライ
+9. 監視結果生成
+10. PostgreSQLへ保存
 
 ---
 
@@ -113,14 +122,15 @@ monitor-dashboard (Spring Boot)
 
 監視対象サイトを管理します。
 
-| カラム | 説明 |
-|----------|----------|
-| id | 主キー |
-| site_name | サイト名 |
-| url | URL |
-| keyword | 監視キーワード |
-| active | 監視有効フラグ |
-| created_at | 作成日時 |
+| name | type | description |
+| ---- | ---- | ----------- |
+| id | SERIAL | 主キー |
+| site_name | VARCHAR(100) | サイト名 |
+| url | TEXT | URL |
+| keyword | String | キーワード |
+| active | Boolean | 利用状況 |
+| createdAt | LocalDateTime | 生成時間 |
+
 
 ### monitor_result
 
@@ -135,6 +145,10 @@ monitor-dashboard (Spring Boot)
 | status | OK / NG / TIMEOUT |
 | status_code | HTTPステータス |
 | keyword_found | キーワード検出有無 |
+| response_time | INTEGER | レスポンス時間計測(ms) |
+| actual_title | VARCHAR(255) | 取得Title |
+| title_match | BOOLEAN | Title一致判定 |
+| error_message | VARCHAR(255) | エラーメッセージ |
 
 ---
 
@@ -160,6 +174,7 @@ GitHubとRailwayを利用し、本番環境へのデプロイを行っていま�
 
 ## 今後の改善予定
 
+- タイトル監視のデバッグ
 - サイトの画像表示監視
 - 監視結果グラフ表示
 - 実行スケジュール管理機能
